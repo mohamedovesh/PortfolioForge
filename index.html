@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortfolioForge — Professional Portfolio Builder</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<aside id="side">
+  <b class="brand">PortfolioForge</b>
+  <button id="collapse" aria-label="Toggle menu">☰</button>
+  <nav>
+    <a href="#dashboard"><i>⌂</i><span>Dashboard</span></a>
+    <a href="#editor"><i>✎</i><span>My Portfolio</span></a>
+    <a href="#templates"><i>▦</i><span>Templates</span></a>
+    <a href="#ai"><i>✦</i><span>AI Assistant</span></a>
+    <a href="#settings"><i>⚙</i><span>Settings</span></a>
+  </nav>
+</aside>
+<div id="app">
+  <header id="top"><h1 id="title"></h1><span id="saved" role="status"></span><button class="primary" data-act="download">Download HTML</button></header>
+  <main id="view"></main>
+</div>
+<div id="toast" role="status"></div>
+<dialog id="modal"></dialog>
+<script src="app.js"></script>
+</body>
+</html>
