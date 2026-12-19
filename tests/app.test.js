@@ -1,0 +1,156 @@
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const {
+  clean,
+  LISTS,
+  SECTIONS,
+  TEMPLATES
+} = require('../data.js');
+
+test('clean() returns a valid default portfolio', () => {
+  const result = clean();
+
+  assert.equal(result.version, 2);
+  assert.equal(result.template, 'minimal');
+  assert.equal(result.accent, '#2f55d4');
+  assert.equal(result.skills, '');
+  assert.ok(Array.isArray(result.projects));
+});
+
+test('clean() preserves valid portfolio text', () => {
+  const result = clean({
+    name: 'Test User',
+    role: 'Developer',
+    about: 'Learning JavaScript'
+  });
+
+  assert.equal(result.name, 'Test User');
+  assert.equal(result.role, 'Developer');
+  assert.equal(result.about, 'Learning JavaScript');
+});
+
+test('clean() accepts a valid template', () => {
+  const result = clean({ template: 'creative' });
+
+  assert.equal(result.template, 'creative');
+});
+
+test('clean() replaces an invalid template', () => {
+  const result = clean({ template: 'unknown-template' });
+
+  assert.equal(result.template, 'minimal');
+});
+
+test('clean() rejects an invalid accent color', () => {
+  const result = clean({ accent: 'not-a-color' });
+
+  assert.equal(result.accent, '#2f55d4');
+});
+
+test('clean() filters unknown sections from order', () => {
+  const result = clean({
+    order: ['about', 'invalid-section', 'skills']
+  });
+
+  assert.ok(result.order.includes('about'));
+  assert.ok(result.order.includes('skills'));
+  assert.ok(!result.order.includes('invalid-section'));
+});
+
+test('clean() handles null input safely', () => {
+  const result = clean(null);
+
+  assert.equal(result.version, 2);
+  assert.equal(result.template, 'minimal');
+});
+
+test('clean() migrates old paper theme to minimal', () => {
+  assert.equal(clean({ theme: 'paper' }).template, 'minimal');
+});
+
+test('clean() migrates old night theme to dark', () => {
+  assert.equal(clean({ theme: 'night' }).template, 'dark');
+});
+
+test('clean() uses bio when about is empty', () => {
+  const result = clean({ bio: 'My biography' });
+  assert.equal(result.about, 'My biography');
+});
+
+test('clean() removes invalid hidden sections', () => {
+  const result = clean({
+    hidden: ['about', 'invalid-section']
+  });
+
+  assert.deepEqual(result.hidden, ['about']);
+});
+
+test('clean() sanitizes project fields', () => {
+  const result = clean({
+    projects: [{
+      title: 'Portfolio App',
+      desc: 'A portfolio builder',
+      featured: true
+    }]
+  });
+
+  assert.equal(result.projects[0].title, 'Portfolio App');
+  assert.equal(result.projects[0].featured, true);
+});
+
+
+test('clean() removes empty project entries', () => {
+  const result = clean({
+    projects: [
+      null,
+      false,
+      {
+        title: 'Valid Project',
+        desc: 'Test project'
+      }
+    ]
+  });
+
+  assert.equal(result.projects.length, 1);
+  assert.equal(result.projects[0].title, 'Valid Project');
+});
+
+test('clean() removes duplicate section order entries', () => {
+  const result = clean({
+    order: ['about', 'skills', 'about']
+  });
+
+  assert.equal(
+    result.order.filter(x => x === 'about').length,
+    1
+  );
+});
+
+test('clean() adds missing sections to the order', () => {
+  const result = clean({
+    order: ['about']
+  });
+
+  for (const section of SECTIONS) {
+    assert.ok(result.order.includes(section));
+  }
+});
+
+test('clean() converts numeric updated values', () => {
+  const result = clean({
+    updated: '12345'
+  });
+
+  assert.equal(result.updated, 12345);
+});
+
+test('clean() replaces invalid list data with an empty array', () => {
+  const result = clean({
+    projects: 'invalid data'
+  });
+
+  assert.deepEqual(result.projects, []);
+});
+

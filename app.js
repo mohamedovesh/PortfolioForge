@@ -12,28 +12,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const url = u => /^(https?:\/\/|mailto:)\S+$/i.test(u || '') ? esc(u) : '';
 const img = u => /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(u || '') ? u : '';
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const LISTS = {experience:['role','company','period','desc'], education:['degree','school','period','desc'], projects:['title','desc','tech','category','demo','repo','image','featured'], certifications:['title','issuer','year'], achievements:['title','desc'], links:['label','url']};
-const SECTIONS = ['about','skills','experience','education','projects','certifications','achievements','links','contact'];
-const TEXT = ['name','role','location','about','skills','email','phone','github','avatar','font'];
-const TEMPLATES = {minimal:'Minimal Professional', developer:'Modern Developer', creative:'Creative Designer', corporate:'Corporate Professional', dark:'Dark Developer', editorial:'Editorial Portfolio'};
-
-/* Validates saved and imported data, and migrates the first version's format */
-function clean(d = {}) {
-  d = d || {};
-  const s = {version: 2};
-  TEXT.forEach(k => s[k] = String(d[k] ?? ''));
-  s.about ||= String(d.bio ?? '');
-  const old = {paper:'minimal', night:'dark', poster:'creative'}[d.theme];
-  s.template = TEMPLATES[d.template] ? d.template : old || 'minimal';
-  s.accent = /^#[0-9a-f]{6}$/i.test(d.accent) ? d.accent : '#2f55d4';
-  for (const [k, fields] of Object.entries(LISTS))
-    s[k] = (Array.isArray(d[k]) ? d[k] : []).filter(Boolean).map(x => Object.fromEntries(fields.map(f => [f, f === 'featured' ? !!x[f] : String(x[f] ?? (f === 'repo' ? x.link ?? '' : ''))])));
-  const order = Array.isArray(d.order) ? d.order.filter(x => SECTIONS.includes(x)) : [];
-  s.order = [...new Set([...order, ...SECTIONS])];
-  s.hidden = Array.isArray(d.hidden) ? d.hidden.filter(x => SECTIONS.includes(x)) : [];
-  s.updated = +d.updated || 0;
-  return s;
-}
+const {
+  clean,
+  LISTS,
+  SECTIONS,
+  TEXT,
+  TEMPLATES
+} = window.PortfolioForgeData;
 
 let state, tab = 'personal', phone = false, tone = 'professional', timer;
 try {
@@ -102,7 +87,7 @@ function panel() {
   if (tab === 'about') return input('about') + btn('bio', 'Write with AI');
   if (tab === 'skills') return input('skills', 'Skills, separated by commas') + btn('suggest', 'Suggest skills');
   if (tab === 'contact') return input('email') + input('phone') + input('github', 'GitHub username');
-  if (tab === 'design') return `<label>Template<select data-k="template">${options(Object.entries(TEMPLATES), state.template)}</select></label><label>Accent color<input type="color" data-k="accent" value="${state.accent}"></label><label>Font<select data-k="font">${options([['','Template default'],['system-ui','System'],['Georgia','Serif'],['Verdana','Verdana'],['Consolas','Monospace']], state.font)}</select></label><h2>Sections</h2><p>Drag to reorder.</p><div class="order">${state.order.map((k, i) => `<div draggable="true" data-pos="${i}"><span>${k}</span>${i ? btn('order', '↑', `data-i="${i}" aria-label="Move ${k} up"`) : ''}${btn('hide', state.hidden.includes(k) ? 'Show' : 'Hide', `data-l="${k}"`)}</div>`).join('')}</div>`;
+  if (tab === 'design') return `<label>Template<select data-k="template">${options(Object.entries(TEMPLATES), state.template)}</select></label><label>Accent color<input type="color" data-k="accent" value="${state.accent}"></label><label>Font<select data-k="font">${options([['','Template default'],['system-ui','System'],['Georgia','Serif'],['Verdana','Verdana'],['Consolas','Monospace']], state.font)}</select></label><h2>Sections</h2><p>Drag to reorder.</p><div class="order">${state.order.map((k, i) => `<div draggable="true" data-pos="${i}"><span>${k}</span>${i ? btn('order', 'â†‘', `data-i="${i}" aria-label="Move ${k} up"`) : ''}${btn('hide', state.hidden.includes(k) ? 'Show' : 'Hide', `data-l="${k}"`)}</div>`).join('')}</div>`;
   return listEditor(tab) + btn('add', 'Add', `data-l="${tab}" class="primary"`) + (tab === 'projects' ? ' ' + btn('github', 'Import from GitHub') + ' ' + btn('polish', 'Improve descriptions') : '');
 }
 
@@ -238,7 +223,7 @@ document.addEventListener('click', async e => {
   const label = b.textContent;
   b.disabled = true;
   const slow = ['bio','polish','suggest','resume','github'].includes(b.dataset.act);
-  if (slow) b.textContent = 'Working…';
+  if (slow) b.textContent = 'Workingâ€¦';
   try { await actions[b.dataset.act](b); if (slow) route(); }
   catch (err) { toast(err.message); if (slow) route(); }
   b.disabled = false; b.textContent = label;

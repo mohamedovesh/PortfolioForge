@@ -1,7 +1,7 @@
 // Node 18+. Run: GEMINI_API_KEY=your_key node server.js
 const http = require('http'), fs = require('fs'), path = require('path');
 const KEY = process.env.GEMINI_API_KEY, MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite', PORT = +process.env.PORT || 3000;
-const FILES = {'/': ['index.html', 'text/html'], '/styles.css': ['styles.css', 'text/css'], '/app.js': ['app.js', 'text/javascript']};
+const FILES = {'/': ['index.html', 'text/html'], '/styles.css': ['styles.css', 'text/css'], '/data.js': ['data.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript']};
 
 http.createServer(async (req, res) => {
   const send = (code, body, type = 'application/json') => { res.writeHead(code, {'Content-Type': type + '; charset=utf-8'}); res.end(body); };

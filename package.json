@@ -1,0 +1,9 @@
+﻿{
+  "name": "portfolioforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Professional Portfolio Builder",
+  "scripts": {
+    "test": "node --test"
+  }
+}
