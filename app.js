@@ -1,4 +1,4 @@
-const $ = s => document.querySelector(s);
+﻿const $ = s => document.querySelector(s);
 const THEME_KEY = 'portfolioforge-theme';
 
 function applyTheme(theme) {
@@ -27,38 +27,889 @@ try {
 } catch { state = clean(); }
 
 /* ---------- Published portfolio ---------- */
-const CSS = {
-  minimal: 'main{max-width:760px}section{display:grid;grid-template-columns:150px 1fr;gap:20px;border-top:1px solid #ddd;padding:28px 0}',
-  developer: 'h1,h2,h3{font-family:Consolas,monospace}h2:before{content:"// ";color:var(--a)}.projects .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}article{border:1px solid #d5d9e0;border-radius:8px;padding:16px}',
-  creative: 'main{max-width:1100px}header{background:var(--a);color:#fff;padding:64px 40px;border-radius:0 0 80px 0}header a{color:#fff}h1{font:800 clamp(3rem,9vw,6rem)/1 "Trebuchet MS",sans-serif}.projects article{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-bottom:48px}',
-  corporate: 'main{max-width:1060px;display:grid;grid-template-columns:260px 1fr;gap:0 40px}header{grid-row:span 20;border-right:4px solid var(--a);padding-right:24px}h2{text-transform:uppercase;font-size:1rem;color:var(--a)}section{grid-column:2}',
-  dark: 'body{background:#10141d;color:#dce2ee}main{max-width:860px}h1,h2{color:var(--a);filter:brightness(1.6);font-family:Consolas,monospace}article{border-left:3px solid var(--a);padding-left:18px}',
-  editorial: 'body{font-family:Georgia,serif;background:#fffdf9}main{max-width:900px}header{text-align:center;border-bottom:6px double}h1{font-size:4rem;font-weight:400}h2{font-style:italic;text-align:center;border-bottom:1px solid;margin-top:40px}.about p{columns:2 280px}'
-};
-const link = (u, label) => url(u) ? `<a href="${url(u)}" target="_blank" rel="noopener">${label}</a> ` : '';
+
+/* ---------- Published portfolio ---------- */
+
+const link = (u, label) =>
+  url(u)
+    ? `<a href="${url(u)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+    : '';
 
 function item(k, x) {
-  if (k === 'links') return link(x.url, esc(x.label || x.url));
+  if (k === 'links') {
+    return link(x.url, esc(x.label || x.url));
+  }
+
   const head = x.title || x.role || x.degree || '';
-  const sub = [x.company || x.school || x.issuer || x.category, x.period || x.year].filter(Boolean).map(esc).join(', ');
-  return `<article>${img(x.image) ? `<img src="${img(x.image)}" alt="${esc(head)}">` : ''}<div><h3>${esc(head)}</h3>${sub ? `<small>${sub}</small>` : ''}<p>${esc(x.desc)}</p>${x.tech ? `<p><small>${esc(x.tech)}</small></p>` : ''}${link(x.demo, 'Live demo')}${link(x.repo, 'Source code')}</div></article>`;
+  const sub = [
+    x.company || x.school || x.issuer || x.category,
+    x.period || x.year
+  ].filter(Boolean).map(esc).join(' Â· ');
+
+  const imageSource =
+    img(x.image) ||
+    (/^https?:\/\/\S+$/i.test(x.image || '') ? esc(x.image) : '');
+
+  const demo = url(x.demo);
+  const repo = url(x.repo);
+
+  const technologies = String(x.tech || '')
+    .split(',')
+    .map(t => t.trim())
+    .filter(Boolean);
+
+  return `
+    <article class="portfolio-card ${x.featured ? 'featured' : ''}"
+      data-category="${esc(String(x.category || 'Other').toLowerCase())}">
+      ${imageSource ? `
+        <div class="project-image">
+          <img src="${imageSource}" alt="${esc(head || 'Project image')}" loading="lazy">
+        </div>
+      ` : ''}
+
+      <div class="card-content">
+        ${x.featured ? '<span class="featured-label">Featured</span>' : ''}
+        <h3>${esc(head)}</h3>
+        ${sub ? `<p class="card-meta">${sub}</p>` : ''}
+        ${x.desc ? `<p class="card-description">${esc(x.desc)}</p>` : ''}
+
+        ${technologies.length ? `
+          <div class="technology-list">
+            ${technologies.map(t => `<span>${esc(t)}</span>`).join('')}
+          </div>
+        ` : ''}
+
+        <div class="card-links">
+          ${demo ? `<a href="${demo}" target="_blank" rel="noopener noreferrer">Live demo â†—</a>` : ''}
+          ${repo ? `<a href="${repo}" target="_blank" rel="noopener noreferrer">Source code â†—</a>` : ''}
+        </div>
+      </div>
+    </article>
+  `;
 }
 
 function section(s, k) {
   let body = '';
-  if (k === 'about') body = s.about && `<p>${esc(s.about)}</p>`;
-  else if (k === 'skills') body = s.skills.split(',').filter(x => x.trim()).map(x => `<span class="chip">${esc(x.trim())}</span>`).join(' ');
-  else if (k === 'contact') body = [s.email && link('mailto:' + s.email, esc(s.email)), esc(s.phone), s.github && link('https://github.com/' + encodeURIComponent(s.github), 'GitHub')].filter(Boolean).join('<br>');
-  else body = [...s[k]].sort((a, b) => !!b.featured - !!a.featured).map(x => item(k, x)).join('');
-  return body ? `<section class="${k}"><h2>${cap(k)}</h2><div class="items">${body}</div></section>` : '';
+
+  if (k === 'about') {
+    body = s.about
+      ? `<div class="about-content"><p>${esc(s.about)}</p></div>`
+      : '';
+  }
+
+  else if (k === 'skills') {
+    body = String(s.skills || '')
+      .split(',')
+      .map(x => x.trim())
+      .filter(Boolean)
+      .map(x => `<span class="skill-chip">${esc(x)}</span>`)
+      .join('');
+  }
+
+else if (k === 'contact') {
+  const email = s.email
+    ? `<div class="contact-email">
+        <a class="contact-link" href="mailto:${esc(s.email)}">${esc(s.email)}</a>
+        <button class="contact-copy" type="button" data-copy-email="${esc(s.email)}">
+          Copy email
+        </button>
+      </div>`
+    : '';
+
+  const phone = s.phone
+    ? `<p class="contact-detail">${esc(s.phone)}</p>`
+    : '';
+
+  const github = s.github
+    ? `<a class="contact-link" href="https://github.com/${encodeURIComponent(s.github)}" target="_blank" rel="noopener noreferrer">GitHub â†—</a>`
+    : '';
+
+  body = `<div class="contact-content">${email}${github}${phone}</div>`;
+}
+
+
+  else if (k === 'projects') {
+    const projects = [...(Array.isArray(s.projects) ? s.projects : [])]
+      .sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
+
+    const categories = [...new Set(
+      projects
+        .map(p => String(p.category || '').trim())
+        .filter(Boolean)
+    )];
+
+    const filters = categories.length > 1
+      ? `
+        <div class="project-filters">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          ${categories.map(category => `
+            <button type="button"
+              class="filter-btn"
+              data-filter="${esc(category.toLowerCase())}">
+              ${esc(category)}
+            </button>
+          `).join('')}
+        </div>
+      `
+      : '';
+
+    body = `
+      ${filters}
+      <div class="project-grid">
+        ${projects.map(project => item(k, project)).join('')}
+      </div>
+    `;
+  }
+
+  else {
+    body = (Array.isArray(s[k]) ? s[k] : [])
+      .map(x => item(k, x))
+      .join('');
+  }
+
+  if (!body) return '';
+
+  const headings = {
+    about: 'About me',
+    skills: 'Skills & expertise',
+    projects: 'Selected projects',
+    experience: 'Experience',
+    education: 'Education',
+    certifications: 'Certifications',
+    achievements: 'Achievements',
+    links: 'Find me online',
+    contact: "Let's connect"
+  };
+
+  return `
+    <section class="portfolio-section ${esc(k)} reveal" id="section-${esc(k)}">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>${headings[k] || esc(cap(k))}</h2>
+      </div>
+      <div class="section-content">${body}</div>
+    </section>
+  `;
 }
 
 function portfolio(s = state) {
-  const font = ['Georgia','Verdana','Consolas','system-ui'].includes(s.font) ? `body,h1,h2,h3{font-family:${s.font}}` : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(s.name || 'Portfolio')}</title><style>
-:root{--a:${s.accent}}*{box-sizing:border-box}body{margin:0;font:16px/1.65 "Segoe UI",system-ui,sans-serif;background:#fff;color:#1c2230;overflow-wrap:anywhere}main{margin:auto;padding:32px 24px}a{color:var(--a)}h1{line-height:1.15;margin:8px 0}h2{font-size:1.2rem}h3{margin:0}article{margin-bottom:24px}p{margin:8px 0}img{max-width:100%;border-radius:8px}.avatar{width:96px;height:96px;object-fit:cover;border-radius:50%}.chip{display:inline-block;border:1px solid var(--a);border-radius:4px;padding:2px 10px;margin:0 4px 8px 0}
-${CSS[s.template]}${font}@media(max-width:650px){main,section{display:block}header{border:0!important}}@media print{article{break-inside:avoid}}</style></head><body><main><header>${img(s.avatar) || url(s.avatar) ? `<img class="avatar" src="${img(s.avatar) || url(s.avatar)}" alt="">` : ''}<h1>${esc(s.name || 'Your name')}</h1><p>${esc(s.role)}</p><small>${esc(s.location)}</small></header>${s.order.filter(k => !s.hidden.includes(k)).map(k => section(s, k)).join('')}</main></body></html>`;
+  const template = [
+    'minimal',
+    'developer',
+    'creative',
+    'corporate',
+    'dark',
+    'editorial'
+  ].includes(s.template) ? s.template : 'minimal';
+
+  const allowedFonts = [
+    'Georgia',
+    'Verdana',
+    'Consolas',
+    'system-ui'
+  ];
+
+  const font = allowedFonts.includes(s.font)
+    ? s.font
+    : 'system-ui';
+
+  const accent = /^#[0-9a-f]{6}$/i.test(s.accent || '')
+    ? s.accent
+    : '#b69b78';
+
+  const avatar =
+    img(s.avatar) ||
+    (/^https?:\/\/\S+$/i.test(s.avatar || '') ? esc(s.avatar) : '');
+
+  const order = Array.isArray(s.order) ? s.order : [];
+  const hidden = Array.isArray(s.hidden) ? s.hidden : [];
+
+  const visibleSections = order.filter(k => !hidden.includes(k));
+
+  const sections = visibleSections
+    .map(k => section(s, k))
+    .join('');
+
+  const navigation = visibleSections
+    .filter(k => {
+      if (k === 'about') return !!s.about;
+      if (k === 'skills') return !!String(s.skills || '').trim();
+      if (k === 'contact') return false;
+      return Array.isArray(s[k]) && s[k].length > 0;
+    })
+    .map(k => {
+      const labels = {
+        about: 'About',
+        skills: 'Skills',
+        projects: 'Projects'
+      };
+
+      return `
+        <a href="#section-${esc(k)}">
+          ${labels[k] || esc(cap(k))}
+        </a>
+      `;
+    })
+    .join('');
+
+  const name = esc(s.name || 'Your name');
+  const role = esc(s.role || 'Professional');
+  const location = esc(s.location || '');
+
+  const initialTheme = template === 'dark' ? 'dark' : 'light';
+
+
+const emailButton = s.email
+  ? `<a class="action-link action-primary" href="mailto:${esc(s.email)}">Get in touch â†—</a>`
+  : '';
+
+
+  const githubButton = s.github
+    ? `<a class="action-link" href="https://github.com/${encodeURIComponent(s.github)}" target="_blank" rel="noopener noreferrer">Explore GitHub â†—</a>`
+    : '';
+
+  return `<!doctype html>
+<html lang="en" data-theme="${initialTheme}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="description"
+content="${esc(String(s.about || s.role || 'Professional portfolio').slice(0, 155))}">
+
+<meta name="theme-color" content="${accent}">
+
+<title>${name} â€” Portfolio</title>
+
+<style>
+:root {
+  --accent: ${accent};
+  --bg: #f8f6f2;
+  --surface: #ffffff;
+  --surface-soft: #efebe4;
+  --text: #252720;
+  --muted: #77786f;
+  --border: #e7e2d9;
+  --shadow: 0 14px 40px rgba(40,35,25,.07);
+  --radius: 18px;
 }
+
+html[data-theme="dark"] {
+  --bg: #171915;
+  --surface: #22251f;
+  --surface-soft: #2b2e27;
+  --text: #f2f0e9;
+  --muted: #b0b0a4;
+  --border: #3b3e35;
+  --shadow: 0 14px 40px rgba(0,0,0,.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ${font}, sans-serif;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  transition: background .3s ease, color .3s ease;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  opacity: .75;
+}
+
+button {
+  font: inherit;
+}
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-size: 1.1rem;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.nav-links a {
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 30px;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 35px 24px 90px;
+}
+
+.hero {
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  gap: 55px;
+  padding: 75px 0;
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero-avatar {
+  width: 210px;
+  height: 210px;
+  border-radius: 28px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.hero-eyebrow {
+  color: var(--accent);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1.04;
+  letter-spacing: -.065em;
+  margin: 15px 0;
+}
+
+.hero-role {
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.hero-location {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  background: var(--surface);
+}
+
+.action-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.portfolio-section {
+  padding: 60px 0;
+  border-top: 1px solid var(--border);
+}
+
+.section-heading {
+  margin-bottom: 28px;
+}
+
+.section-eyebrow {
+  color: var(--accent);
+  font-size: .72rem;
+  letter-spacing: .16em;
+  font-weight: 800;
+}
+
+.section-heading h2 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  margin: 7px 0 0;
+}
+
+.about-content {
+  max-width: 790px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.skill-chip,
+.technology-list span {
+  display: inline-flex;
+  background: var(--surface-soft);
+  color: var(--text);
+  border-radius: 30px;
+  padding: 8px 15px;
+  margin: 0 7px 9px 0;
+  font-size: .88rem;
+}
+
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 24px;
+}
+
+.filter-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 30px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: .86rem;
+}
+
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.portfolio-card,
+.link-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform .25s ease, border-color .25s ease;
+}
+
+.portfolio-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.portfolio-card[hidden] {
+  display: none;
+}
+
+.featured-label {
+  display: inline-block;
+  color: var(--accent);
+  font-size: .73rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.project-image {
+  height: 210px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.project-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-content {
+  padding: 23px;
+}
+
+.card-content h3 {
+  font-size: 1.35rem;
+  line-height: 1.3;
+  margin: 10px 0;
+}
+
+.card-meta {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.card-description {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.technology-list {
+  margin-top: 15px;
+}
+
+.technology-list span {
+  font-size: .74rem;
+  padding: 5px 10px;
+  margin: 0 5px 6px 0;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: .87rem;
+  font-weight: 700;
+}
+
+.contact-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.contact-link {
+  display: inline-block;
+  padding: 12px 19px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 30px;
+  font-weight: 700;
+}
+
+.contact-detail {
+  color: var(--muted);
+}
+
+.link-card {
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+/* Six existing template styles */
+
+body[data-template="minimal"] .portfolio-section {
+  border-top-style: dashed;
+}
+
+body[data-template="developer"] .hero h1,
+body[data-template="developer"] .section-heading h2 {
+  font-family: Consolas, monospace;
+}
+
+body[data-template="creative"] .hero {
+  background: var(--surface-soft);
+  border-radius: 28px;
+  padding: 65px 35px;
+}
+
+body[data-template="corporate"] .section-heading h2 {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+body[data-template="dark"] .hero {
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 65px 35px;
+}
+
+body[data-template="editorial"] .hero h1,
+body[data-template="editorial"] .section-heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+body[data-template="editorial"] .section-heading h2 {
+  font-style: italic;
+}
+
+/* Balanced animations */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .65s ease, transform .65s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .nav-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nav-links {
+    justify-content: flex-start;
+    gap: 13px;
+  }
+
+  .hero {
+    min-height: auto;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 25px;
+    padding: 55px 0;
+  }
+
+  .hero-avatar {
+    width: 145px;
+    height: 145px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portfolio-section {
+    padding: 42px 0;
+  }
+
+  main {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .site-nav,
+  .theme-toggle,
+  .project-filters {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .portfolio-card {
+    break-inside: avoid;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+</head>
+
+<body data-template="${template}">
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">${name}.</a>
+
+    <div class="nav-links">
+      ${navigation}
+      <a href="#section-contact">Contact</a>
+      <button class="theme-toggle" id="themeToggle" type="button">
+        â˜¾ Dark
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="hero-content">
+      <span class="hero-eyebrow">WELCOME TO MY PORTFOLIO</span>
+      <h1>${name}</h1>
+      <p class="hero-role">${role}</p>
+      ${location ? `<p class="hero-location">${location}</p>` : ''}
+
+      <div class="hero-actions">
+        ${emailButton}
+        ${githubButton}
+      </div>
+    </div>
+
+    ${avatar
+      ? `<img class="hero-avatar" src="${avatar}" alt="${name}" fetchpriority="high">`
+      : ''}
+  </header>
+
+  ${sections}
+</main>
+
+<footer class="site-footer">
+  <p>Designed with care Â· ${name}</p>
+</footer>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+
+  try {
+    const saved = localStorage.getItem('portfolio-theme');
+
+    if (saved === 'light' || saved === 'dark') {
+      root.dataset.theme = saved;
+    }
+  } catch (error) {}
+
+  function updateThemeLabel() {
+    if (!toggle) return;
+
+    toggle.textContent =
+      root.dataset.theme === 'dark' ? 'â˜€ Light' : 'â˜¾ Dark';
+  }
+
+  updateThemeLabel();
+
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      root.dataset.theme =
+        root.dataset.theme === 'dark' ? 'light' : 'dark';
+
+      try {
+        localStorage.setItem('portfolio-theme', root.dataset.theme);
+      } catch (error) {}
+
+      updateThemeLabel();
+    });
+  }
+
+document.querySelectorAll('[data-copy-email]').forEach(function (button) {
+  button.addEventListener('click', async function () {
+    const email = button.dataset.copyEmail;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = email;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+
+        const copied = document.execCommand('copy');
+        field.remove();
+
+        if (!copied) throw new Error('Copy failed');
+      }
+
+      button.textContent = 'Copied!';
+      setTimeout(function () {
+        button.textContent = 'Copy email';
+      }, 2000);
+    } catch (error) {
+      button.textContent = 'Copy failed';
+      window.prompt('Copy this email address:', email);
+    }
+  });
+});
+
+  });
+
+  const revealItems = document.querySelectorAll('.reveal');
+
+  if (
+    'IntersectionObserver' in window &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    revealItems.forEach(function (item) {
+      observer.observe(item);
+    });
+  } else {
+    revealItems.forEach(function (item) {
+      item.classList.add('visible');
+    });
+  }
+})();
+</script>
+
+</body>
+</html>`;
+}
+
 
 /* ---------- Views ---------- */
 function completion() {
@@ -87,7 +938,7 @@ function panel() {
   if (tab === 'about') return input('about') + btn('bio', 'Write with AI');
   if (tab === 'skills') return input('skills', 'Skills, separated by commas') + btn('suggest', 'Suggest skills');
   if (tab === 'contact') return input('email') + input('phone') + input('github', 'GitHub username');
-  if (tab === 'design') return `<label>Template<select data-k="template">${options(Object.entries(TEMPLATES), state.template)}</select></label><label>Accent color<input type="color" data-k="accent" value="${state.accent}"></label><label>Font<select data-k="font">${options([['','Template default'],['system-ui','System'],['Georgia','Serif'],['Verdana','Verdana'],['Consolas','Monospace']], state.font)}</select></label><h2>Sections</h2><p>Drag to reorder.</p><div class="order">${state.order.map((k, i) => `<div draggable="true" data-pos="${i}"><span>${k}</span>${i ? btn('order', 'â†‘', `data-i="${i}" aria-label="Move ${k} up"`) : ''}${btn('hide', state.hidden.includes(k) ? 'Show' : 'Hide', `data-l="${k}"`)}</div>`).join('')}</div>`;
+  if (tab === 'design') return `<label>Template<select data-k="template">${options(Object.entries(TEMPLATES), state.template)}</select></label><label>Accent color<input type="color" data-k="accent" value="${state.accent}"></label><label>Font<select data-k="font">${options([['','Template default'],['system-ui','System'],['Georgia','Serif'],['Verdana','Verdana'],['Consolas','Monospace']], state.font)}</select></label><h2>Sections</h2><p>Drag to reorder.</p><div class="order">${state.order.map((k, i) => `<div draggable="true" data-pos="${i}"><span>${k}</span>${i ? btn('order', 'Ã¢â€ â€˜', `data-i="${i}" aria-label="Move ${k} up"`) : ''}${btn('hide', state.hidden.includes(k) ? 'Show' : 'Hide', `data-l="${k}"`)}</div>`).join('')}</div>`;
   return listEditor(tab) + btn('add', 'Add', `data-l="${tab}" class="primary"`) + (tab === 'projects' ? ' ' + btn('github', 'Import from GitHub') + ' ' + btn('polish', 'Improve descriptions') : '');
 }
 
@@ -223,7 +1074,7 @@ document.addEventListener('click', async e => {
   const label = b.textContent;
   b.disabled = true;
   const slow = ['bio','polish','suggest','resume','github'].includes(b.dataset.act);
-  if (slow) b.textContent = 'Workingâ€¦';
+  if (slow) b.textContent = 'WorkingÃ¢â‚¬Â¦';
   try { await actions[b.dataset.act](b); if (slow) route(); }
   catch (err) { toast(err.message); if (slow) route(); }
   b.disabled = false; b.textContent = label;
