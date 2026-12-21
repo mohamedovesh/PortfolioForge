@@ -44,7 +44,7 @@ function item(k, x) {
   const sub = [
     x.company || x.school || x.issuer || x.category,
     x.period || x.year
-  ].filter(Boolean).map(esc).join(' Â· ');
+  ].filter(Boolean).map(esc).join(' &#183; ');
 
   const imageSource =
     img(x.image) ||
@@ -80,8 +80,8 @@ function item(k, x) {
         ` : ''}
 
         <div class="card-links">
-          ${demo ? `<a href="${demo}" target="_blank" rel="noopener noreferrer">Live demo â†—</a>` : ''}
-          ${repo ? `<a href="${repo}" target="_blank" rel="noopener noreferrer">Source code â†—</a>` : ''}
+          ${demo ? `<a href="${demo}" target="_blank" rel="noopener noreferrer">Live demo &#8599;</a>` : ''}
+          ${repo ? `<a href="${repo}" target="_blank" rel="noopener noreferrer">Source code &#8599;</a>` : ''}
         </div>
       </div>
     </article>
@@ -121,7 +121,7 @@ else if (k === 'contact') {
     : '';
 
   const github = s.github
-    ? `<a class="contact-link" href="https://github.com/${encodeURIComponent(s.github)}" target="_blank" rel="noopener noreferrer">GitHub â†—</a>`
+    ? `<a class="contact-link" href="https://github.com/${encodeURIComponent(s.github)}" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>`
     : '';
 
   body = `<div class="contact-content">${email}${github}${phone}</div>`;
@@ -260,12 +260,12 @@ function portfolio(s = state) {
 
 
 const emailButton = s.email
-  ? `<a class="action-link action-primary" href="mailto:${esc(s.email)}">Get in touch â†—</a>`
+  ? `<a class="action-link action-primary" href="mailto:${esc(s.email)}">Get in touch &#8599;</a>`
   : '';
 
 
   const githubButton = s.github
-    ? `<a class="action-link" href="https://github.com/${encodeURIComponent(s.github)}" target="_blank" rel="noopener noreferrer">Explore GitHub â†—</a>`
+    ? `<a class="action-link" href="https://github.com/${encodeURIComponent(s.github)}" target="_blank" rel="noopener noreferrer">Explore GitHub &#8599;</a>`
     : '';
 
   return `<!doctype html>
@@ -279,7 +279,7 @@ content="${esc(String(s.about || s.role || 'Professional portfolio').slice(0, 15
 
 <meta name="theme-color" content="${accent}">
 
-<title>${name} â€” Portfolio</title>
+<title>${name} &#8212; Portfolio</title>
 
 <style>
 :root {
@@ -687,6 +687,12 @@ body[data-template="editorial"] .section-heading h2 {
   transition: opacity .65s ease, transform .65s ease;
 }
 
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .65s ease, transform .65s ease;
+}
+
 .reveal.visible {
   opacity: 1;
   transform: translateY(0);
@@ -779,7 +785,7 @@ body[data-template="editorial"] .section-heading h2 {
       ${navigation}
       <a href="#section-contact">Contact</a>
       <button class="theme-toggle" id="themeToggle" type="button">
-        â˜¾ Dark
+        &#9790; Dark
       </button>
     </div>
   </div>
@@ -808,7 +814,7 @@ body[data-template="editorial"] .section-heading h2 {
 </main>
 
 <footer class="site-footer">
-  <p>Designed with care Â· ${name}</p>
+  <p>Designed with care &#183; ${name}</p>
 </footer>
 
 <script>
@@ -828,7 +834,7 @@ body[data-template="editorial"] .section-heading h2 {
     if (!toggle) return;
 
     toggle.textContent =
-      root.dataset.theme === 'dark' ? 'â˜€ Light' : 'â˜¾ Dark';
+      root.dataset.theme === 'dark' ? '\u2600 Light' : '\u263D Dark';
   }
 
   updateThemeLabel();
@@ -934,13 +940,70 @@ function listEditor(k) {
 }
 
 function panel() {
-  if (tab === 'personal') return ['name','role','location'].map(k => input(k)).join('') + input('avatar', 'Photo URL');
-  if (tab === 'about') return input('about') + btn('bio', 'Write with AI');
-  if (tab === 'skills') return input('skills', 'Skills, separated by commas') + btn('suggest', 'Suggest skills');
-  if (tab === 'contact') return input('email') + input('phone') + input('github', 'GitHub username');
-  if (tab === 'design') return `<label>Template<select data-k="template">${options(Object.entries(TEMPLATES), state.template)}</select></label><label>Accent color<input type="color" data-k="accent" value="${state.accent}"></label><label>Font<select data-k="font">${options([['','Template default'],['system-ui','System'],['Georgia','Serif'],['Verdana','Verdana'],['Consolas','Monospace']], state.font)}</select></label><h2>Sections</h2><p>Drag to reorder.</p><div class="order">${state.order.map((k, i) => `<div draggable="true" data-pos="${i}"><span>${k}</span>${i ? btn('order', 'Ã¢â€ â€˜', `data-i="${i}" aria-label="Move ${k} up"`) : ''}${btn('hide', state.hidden.includes(k) ? 'Show' : 'Hide', `data-l="${k}"`)}</div>`).join('')}</div>`;
-  return listEditor(tab) + btn('add', 'Add', `data-l="${tab}" class="primary"`) + (tab === 'projects' ? ' ' + btn('github', 'Import from GitHub') + ' ' + btn('polish', 'Improve descriptions') : '');
+  if (tab === 'personal') {
+    return ['name', 'role', 'location'].map(k => input(k)).join('') + input('avatar', 'Photo URL');
+  }
+
+  if (tab === 'about') {
+    return input('about') + btn('bio', 'Write with AI');
+  }
+
+  if (tab === 'skills') {
+    return input('skills', 'Skills, separated by commas') + btn('suggest', 'Suggest skills');
+  }
+
+  if (tab === 'contact') {
+    return input('email') + input('phone') + input('github', 'GitHub username');
+  }
+
+  if (tab === 'design') {
+    return `
+      <label>
+        Template
+        <select data-k="template">${options(Object.entries(TEMPLATES), state.template)}</select>
+      </label>
+
+      <label>
+        Accent color
+        <input type="color" data-k="accent" value="${state.accent}">
+      </label>
+
+      <label>
+        Font
+        <select data-k="font">
+          ${options([
+            ['', 'Template default'],
+            ['system-ui', 'System'],
+            ['Georgia', 'Serif'],
+            ['Verdana', 'Verdana'],
+            ['Consolas', 'Monospace']
+          ], state.font)}
+        </select>
+      </label>
+
+      <h2>Sections</h2>
+      <p>Drag to reorder.</p>
+
+      <div class="order">
+        ${state.order.map((k, i) => `
+          <div draggable="true" data-pos="${i}">
+            <span>${k}</span>
+            ${i ? btn('order', 'Move up', `data-i="${i}" aria-label="Move ${k} up"`) : ''}
+            ${btn('hide', state.hidden.includes(k) ? 'Show' : 'Hide', `data-l="${k}"`)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  return listEditor(tab) +
+    btn('add', 'Add', `data-l="${tab}" class="primary"`) +
+    (tab === 'projects'
+      ? ' ' + btn('github', 'Import from GitHub') +
+        ' ' + btn('polish', 'Improve descriptions')
+      : '');
 }
+
 
 const card = (title, body) => `<div class="card"><h2>${title}</h2>${body}</div>`;
 const views = {
@@ -979,8 +1042,16 @@ function route() {
 }
 function refresh() {
   if ($('#preview')) $('#preview').srcdoc = portfolio();
-  const sample = state.name ? state : clean({name:'Sample Name', role:'Sample content', about:'This is sample text so you can compare layouts.', skills:'Skill one, Skill two', projects:[{title:'Sample project', desc:'A placeholder description.'}]});
-  document.querySelectorAll('.thumb iframe').forEach(f => f.srcdoc = portfolio(f.dataset.tpl ? {...sample, template: f.dataset.tpl} : state));
+  const sample = state.name ? state : clean({
+    name: 'Sample Name',
+    role: 'Sample content',
+    about: 'This is sample text so you can compare layouts.',
+    skills: 'Skill one, Skill two',
+    projects: [{title: 'Sample project', desc: 'A placeholder description.'}]
+  });
+  document.querySelectorAll('.thumb iframe').forEach(f =>
+    f.srcdoc = portfolio(f.dataset.tpl ? {...sample, template: f.dataset.tpl} : state)
+  );
 }
 function save() {
   state.updated = Date.now();
@@ -1074,7 +1145,7 @@ document.addEventListener('click', async e => {
   const label = b.textContent;
   b.disabled = true;
   const slow = ['bio','polish','suggest','resume','github'].includes(b.dataset.act);
-  if (slow) b.textContent = 'WorkingÃ¢â‚¬Â¦';
+  if (slow) b.textContent = 'Working...';
   try { await actions[b.dataset.act](b); if (slow) route(); }
   catch (err) { toast(err.message); if (slow) route(); }
   b.disabled = false; b.textContent = label;
