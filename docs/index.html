@@ -578,7 +578,7 @@ body[data-template="editorial"] .section-heading h2 {
 
       <div class="hero-actions">
         <a class="action-link action-primary" href="mailto:mohdowaisshirsagar@gmail.com">Get in touch &#8599;</a>
-        
+        <a class="action-link" href="https://github.com/mohamedovesh" target="_blank" rel="noopener noreferrer">Explore GitHub &#8599;</a>
       </div>
     </div>
 
@@ -599,7 +599,7 @@ body[data-template="editorial"] .section-heading h2 {
         <span class="section-eyebrow">DISCOVER</span>
         <h2>Skills & expertise</h2>
       </div>
-      <div class="section-content"><span class="skill-chip">Python</span><span class="skill-chip">Java</span><span class="skill-chip">TypeScript</span><span class="skill-chip">React.js</span><span class="skill-chip">FastAPI</span><span class="skill-chip">Flask</span><span class="skill-chip">REST APIs</span><span class="skill-chip">HTML5</span><span class="skill-chip">CSS3</span><span class="skill-chip">SQLite</span><span class="skill-chip">Retrieval-Augmented Generation (RAG)</span><span class="skill-chip">local LLMs with Ollama</span><span class="skill-chip">ChromaDB</span><span class="skill-chip">FAISS</span><span class="skill-chip">embeddings</span><span class="skill-chip">Machine Learning basics</span><span class="skill-chip">Data Science fundamentals</span><span class="skill-chip">Data Analysis</span><span class="skill-chip">Data Labelling</span><span class="skill-chip">Git</span><span class="skill-chip">GitHub</span><span class="skill-chip">VS Code</span><span class="skill-chip">Android Studio</span><span class="skill-chip">Docker</span><span class="skill-chip">pytest</span><span class="skill-chip">GitHub Actions</span><span class="skill-chip">Black Box Testing</span><span class="skill-chip">White Box Testing</span><span class="skill-chip">TQM</span><span class="skill-chip">Project planning</span><span class="skill-chip">writing technical docs</span><span class="skill-chip">breaking down complex problems</span><span class="skill-chip">Writing technical docs</span><span class="skill-chip">Breaking down complex problems</span><span class="skill-chip">Local LLMs with Ollama</span><span class="skill-chip">Machine Learning Basics</span><span class="skill-chip">Data Science Fundamentals</span><span class="skill-chip">Pytest</span><span class="skill-chip">Project Planning</span><span class="skill-chip">Writing Technical Docs</span></div>
+      <div class="section-content"><span class="skill-chip">Python</span><span class="skill-chip">Java</span><span class="skill-chip">TypeScript</span><span class="skill-chip">React.js</span><span class="skill-chip">FastAPI</span><span class="skill-chip">Flask</span><span class="skill-chip">REST APIs</span><span class="skill-chip">HTML5</span><span class="skill-chip">CSS3</span><span class="skill-chip">SQLite</span><span class="skill-chip">Retrieval-Augmented Generation (RAG)</span><span class="skill-chip">Local LLMs with Ollama</span><span class="skill-chip">ChromaDB</span><span class="skill-chip">FAISS</span><span class="skill-chip">Embeddings</span><span class="skill-chip">Machine Learning Basics</span><span class="skill-chip">Data Science Fundamentals</span><span class="skill-chip">Data Analysis</span><span class="skill-chip">Data Labelling</span><span class="skill-chip">Git</span><span class="skill-chip">GitHub</span><span class="skill-chip">VS Code</span><span class="skill-chip">Android Studio</span><span class="skill-chip">Docker</span><span class="skill-chip">pytest</span><span class="skill-chip">GitHub Actions</span><span class="skill-chip">Black Box Testing</span><span class="skill-chip">White Box Testing</span><span class="skill-chip">TQM</span><span class="skill-chip">Project Planning</span><span class="skill-chip">Technical Documentation</span><span class="skill-chip">Problem Solving</span></div>
     </section>
   
     <section class="portfolio-section education reveal" id="section-education">
@@ -635,7 +635,7 @@ body[data-template="editorial"] .section-heading h2 {
         
         <h3>Bachelor of Science – Information Technology (B.Sc.IT)</h3>
         <p class="card-meta">Maharashtra College, University of Mumbai &#183; Completed: 2026</p>
-        <p class="card-description">Semester 5 SGPI: 8.60 — one of my stronger semesters, and I kept consistent marks throughout. Subjects I enjoyed most: Artificial Intelligence, Software Engineering, Database Management, and Software Testing &#38; QA. Also studied: Data Structures &#38; Algorithms, Computer Networks, and Object-Oriented Programming.</p>
+        <p class="card-description">Semester 5 SGPI: 8.60. Subjects of interest: Artificial Intelligence, Software Engineering, Database Management, and Software Testing &#38; QA. Also studied Data Structures &#38; Algorithms, Computer Networks, and Object-Oriented Programming.</p>
 
         
 
@@ -655,16 +655,33 @@ body[data-template="editorial"] .section-heading h2 {
       </div>
       <div class="section-content">
       
+        <div class="project-filters">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          
+            <button type="button"
+              class="filter-btn"
+              data-filter="ai &#38; development">
+              AI &#38; Development
+            </button>
+          
+            <button type="button"
+              class="filter-btn"
+              data-filter="mobile development">
+              Mobile Development
+            </button>
+          
+        </div>
+      
       <div class="project-grid">
         
-    <article class="portfolio-card "
-      data-category="other">
+    <article class="portfolio-card featured"
+      data-category="ai &#38; development">
       
 
       <div class="card-content">
-        
+        <span class="featured-label">Featured</span>
         <h3>Local RAG Agent — Chat With Your Documents</h3>
-        
+        <p class="card-meta">AI &#38; Development</p>
         <p class="card-description">Developed a local-first Retrieval-Augmented Generation application utilizing Python, FastAPI, React, TypeScript, Ollama, ChromaDB / FAISS, and Docker to facilitate document interaction via local LLMs without external cloud dependencies or API keys. Integrated hybrid retrieval combining embedding search with BM25, reciprocal-rank fusion, Maximal Marginal Relevance re-ranking, de-duplication, and numbered citation mapping to source files, pages, and passages. Architected a FastAPI backend supporting swappable LLM, embedding, and vector-store backends, alongside incremental indexing, upload sanitization, and rate-limiting protocols integrated with a React and TypeScript frontend, validated by a 59-test pytest suite and GitHub Actions continuous integration workflows.</p>
 
         
@@ -681,13 +698,13 @@ body[data-template="editorial"] .section-heading h2 {
     </article>
   
     <article class="portfolio-card "
-      data-category="other">
+      data-category="ai &#38; development">
       
 
       <div class="card-content">
         
         <h3>Local Coding Agent — Privacy-First AI Coding Assistant</h3>
-        
+        <p class="card-meta">AI &#38; Development</p>
         <p class="card-description">Engineered an on-device coding assistant using Python, Flask, Ollama, and HTML/CSS/JS designed to process programming problems or uploaded screenshots via local vision and coding models to output executable Python code. Implemented sandbox execution features including temporary directory isolation, execution timeouts, stdout and stderr capture, and natural language explanations of outputs and errors, available through both a Flask web interface and a command-line utility. Addressed complex software defects such as data-loss conditions during multi-modal submissions and stale cleanup timing issues using structured debugging cycles.</p>
 
         
@@ -704,13 +721,13 @@ body[data-template="editorial"] .section-heading h2 {
     </article>
   
     <article class="portfolio-card "
-      data-category="other">
+      data-category="ai &#38; development">
       
 
       <div class="card-content">
         
         <h3>AI Resume Screening System</h3>
-        
+        <p class="card-meta">AI &#38; Development</p>
         <p class="card-description">Constructed a web application utilizing Python, FastAPI, React, Tailwind CSS, and Ollama to evaluate alignment between uploaded resumes and target job descriptions via PDF/DOCX parsing, TF-IDF, and cosine-similarity algorithms. Integrated keyword matching diagnostics and an AI advisory engine powered by a local Ollama model through FastAPI endpoints to generate targeted resume improvement suggestions and skill recommendations.</p>
 
         
@@ -727,13 +744,13 @@ body[data-template="editorial"] .section-heading h2 {
     </article>
   
     <article class="portfolio-card "
-      data-category="other">
+      data-category="ai &#38; development">
       
 
       <div class="card-content">
         
         <h3>Study AI — Educational Web App</h3>
-        
+        <p class="card-meta">AI &#38; Development</p>
         <p class="card-description">Designed an educational web platform leveraging Python, FastAPI, and React.js to execute automated content summarization, question answering, and note organization. Implemented full-stack architecture connecting custom REST APIs to a React.js frontend to manage application state and backend endpoint integration.</p>
 
         
@@ -750,13 +767,13 @@ body[data-template="editorial"] .section-heading h2 {
     </article>
   
     <article class="portfolio-card "
-      data-category="other">
+      data-category="mobile development">
       
 
       <div class="card-content">
         
         <h3>Medical Database Management App</h3>
-        
+        <p class="card-meta">Mobile Development</p>
         <p class="card-description">Created an offline-capable Android application using Android Studio, Java, and SQLite to manage patient records through create, read, update, and delete functionalities with name and ID indexing. Applied object-oriented design principles, managed Android activity lifecycles, and established database connectivity for local persistence.</p>
 
         
@@ -822,6 +839,14 @@ body[data-template="editorial"] .section-heading h2 {
   </div>
     </section>
   
+    <section class="portfolio-section links reveal" id="section-links">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>Find me online</h2>
+      </div>
+      <div class="section-content"><a href="https://github.com/mohamedovesh" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+    </section>
+  
     <section class="portfolio-section contact reveal" id="section-contact">
       <div class="section-heading">
         <span class="section-eyebrow">DISCOVER</span>
@@ -832,7 +857,7 @@ body[data-template="editorial"] .section-heading h2 {
         <button class="contact-copy" type="button" data-copy-email="mohdowaisshirsagar@gmail.com">
           Copy email
         </button>
-      </div><p class="contact-detail">7900082387</p></div></div>
+      </div><a class="contact-link" href="https://github.com/mohamedovesh" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a><p class="contact-detail">7900082387</p></div></div>
     </section>
   
 </main>
