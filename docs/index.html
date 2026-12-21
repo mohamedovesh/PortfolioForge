@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="description"
+content="I am an M.Sc.IT student at Maharashtra College, University of Mumbai, specializing in full-stack development and AI technologies. I have built several pers">
+
+<meta name="theme-color" content="#56b3b2">
+
+<title>Shirsagar Mohamed Ovesh &#8212; Portfolio</title>
+
+<style>
+:root {
+  --accent: #56b3b2;
+  --bg: #f8f6f2;
+  --surface: #ffffff;
+  --surface-soft: #efebe4;
+  --text: #252720;
+  --muted: #77786f;
+  --border: #e7e2d9;
+  --shadow: 0 14px 40px rgba(40,35,25,.07);
+  --radius: 18px;
+}
+
+html[data-theme="dark"] {
+  --bg: #171915;
+  --surface: #22251f;
+  --surface-soft: #2b2e27;
+  --text: #f2f0e9;
+  --muted: #b0b0a4;
+  --border: #3b3e35;
+  --shadow: 0 14px 40px rgba(0,0,0,.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  transition: background .3s ease, color .3s ease;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  opacity: .75;
+}
+
+button {
+  font: inherit;
+}
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  color: var(--text);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  font-size: 1.1rem;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.nav-links a {
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 30px;
+  padding: 8px 13px;
+  cursor: pointer;
+}
+
+main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 35px 24px 90px;
+}
+
+.hero {
+  min-height: 430px;
+  display: flex;
+  align-items: center;
+  gap: 55px;
+  padding: 75px 0;
+}
+
+.hero-content {
+  flex: 1;
+}
+
+.hero-avatar {
+  width: 210px;
+  height: 210px;
+  border-radius: 28px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.hero-eyebrow {
+  color: var(--accent);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .17em;
+}
+
+.hero h1 {
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1.04;
+  letter-spacing: -.065em;
+  margin: 15px 0;
+}
+
+.hero-role {
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.hero-location {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 30px;
+  border: 1px solid var(--border);
+  font-weight: 700;
+  background: var(--surface);
+}
+
+.action-primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.portfolio-section {
+  padding: 60px 0;
+  border-top: 1px solid var(--border);
+}
+
+.section-heading {
+  margin-bottom: 28px;
+}
+
+.section-eyebrow {
+  color: var(--accent);
+  font-size: .72rem;
+  letter-spacing: .16em;
+  font-weight: 800;
+}
+
+.section-heading h2 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  letter-spacing: -.045em;
+  line-height: 1.2;
+  margin: 7px 0 0;
+}
+
+.about-content {
+  max-width: 790px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.skill-chip,
+.technology-list span {
+  display: inline-flex;
+  background: var(--surface-soft);
+  color: var(--text);
+  border-radius: 30px;
+  padding: 8px 15px;
+  margin: 0 7px 9px 0;
+  font-size: .88rem;
+}
+
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 24px;
+}
+
+.filter-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 30px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: .86rem;
+}
+
+.filter-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.portfolio-card,
+.link-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform .25s ease, border-color .25s ease;
+}
+
+.portfolio-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+}
+
+.portfolio-card[hidden] {
+  display: none;
+}
+
+.featured-label {
+  display: inline-block;
+  color: var(--accent);
+  font-size: .73rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.project-image {
+  height: 210px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.project-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-content {
+  padding: 23px;
+}
+
+.card-content h3 {
+  font-size: 1.35rem;
+  line-height: 1.3;
+  margin: 10px 0;
+}
+
+.card-meta {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.card-description {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.technology-list {
+  margin-top: 15px;
+}
+
+.technology-list span {
+  font-size: .74rem;
+  padding: 5px 10px;
+  margin: 0 5px 6px 0;
+}
+
+.card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: .87rem;
+  font-weight: 700;
+}
+
+.contact-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.contact-link {
+  display: inline-block;
+  padding: 12px 19px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 30px;
+  font-weight: 700;
+}
+
+.contact-copy {
+  display: inline-block;
+  padding: 12px 19px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 30px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.contact-copy:hover {
+  transform: translateY(-2px);
+  opacity: .85;
+}
+
+.contact-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.contact-detail {
+  color: var(--muted);
+}
+
+.link-card {
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+/* Six existing template styles */
+
+body[data-template="minimal"] .portfolio-section {
+  border-top-style: dashed;
+}
+
+body[data-template="developer"] .hero h1,
+body[data-template="developer"] .section-heading h2 {
+  font-family: Consolas, monospace;
+}
+
+body[data-template="creative"] .hero {
+  background: var(--surface-soft);
+  border-radius: 28px;
+  padding: 65px 35px;
+}
+
+body[data-template="corporate"] .section-heading h2 {
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+body[data-template="dark"] .hero {
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 65px 35px;
+}
+
+body[data-template="editorial"] .hero h1,
+body[data-template="editorial"] .section-heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+body[data-template="editorial"] .section-heading h2 {
+  font-style: italic;
+}
+
+/* Balanced animations */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .65s ease, transform .65s ease;
+}
+
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .65s ease, transform .65s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .nav-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nav-links {
+    justify-content: flex-start;
+    gap: 13px;
+  }
+
+  .hero {
+    min-height: auto;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 25px;
+    padding: 55px 0;
+  }
+
+  .hero-avatar {
+    width: 145px;
+    height: 145px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portfolio-section {
+    padding: 42px 0;
+  }
+
+  main {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .site-nav,
+  .theme-toggle,
+  .project-filters {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+
+  .portfolio-card {
+    break-inside: avoid;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+</head>
+
+<body data-template="minimal">
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="#">Shirsagar Mohamed Ovesh.</a>
+
+    <div class="nav-links">
+      
+        <a href="#section-about">
+          About
+        </a>
+      
+        <a href="#section-skills">
+          Skills
+        </a>
+      
+        <a href="#section-education">
+          Education
+        </a>
+      
+        <a href="#section-projects">
+          Projects
+        </a>
+      
+        <a href="#section-certifications">
+          Certifications
+        </a>
+      
+        <a href="#section-links">
+          Links
+        </a>
+      
+      <a href="#section-contact">Contact</a>
+      <button class="theme-toggle" id="themeToggle" type="button">
+        &#9790; Dark
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="hero-content">
+      <span class="hero-eyebrow">WELCOME TO MY PORTFOLIO</span>
+      <h1>Shirsagar Mohamed Ovesh</h1>
+      <p class="hero-role">M.Sc.IT Student | Full-Stack &#38; AI Developer</p>
+      <p class="hero-location">Mumbai</p>
+
+      <div class="hero-actions">
+        <a class="action-link action-primary" href="mailto:mohdowaisshirsagar@gmail.com">Get in touch &#8599;</a>
+        
+      </div>
+    </div>
+
+    
+  </header>
+
+  
+    <section class="portfolio-section about reveal" id="section-about">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>About me</h2>
+      </div>
+      <div class="section-content"><div class="about-content"><p>I am an M.Sc.IT student at Maharashtra College, University of Mumbai, specializing in full-stack development and AI technologies. I have built several personal projects, including local RAG agents, AI coding assistants, and educational web applications. I am actively seeking my first IT role to learn rapidly, contribute effectively from day one, and grow professionally.</p></div></div>
+    </section>
+  
+    <section class="portfolio-section skills reveal" id="section-skills">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>Skills & expertise</h2>
+      </div>
+      <div class="section-content"><span class="skill-chip">Python</span><span class="skill-chip">Java</span><span class="skill-chip">TypeScript</span><span class="skill-chip">React.js</span><span class="skill-chip">FastAPI</span><span class="skill-chip">Flask</span><span class="skill-chip">REST APIs</span><span class="skill-chip">HTML5</span><span class="skill-chip">CSS3</span><span class="skill-chip">SQLite</span><span class="skill-chip">Retrieval-Augmented Generation (RAG)</span><span class="skill-chip">local LLMs with Ollama</span><span class="skill-chip">ChromaDB</span><span class="skill-chip">FAISS</span><span class="skill-chip">embeddings</span><span class="skill-chip">Machine Learning basics</span><span class="skill-chip">Data Science fundamentals</span><span class="skill-chip">Data Analysis</span><span class="skill-chip">Data Labelling</span><span class="skill-chip">Git</span><span class="skill-chip">GitHub</span><span class="skill-chip">VS Code</span><span class="skill-chip">Android Studio</span><span class="skill-chip">Docker</span><span class="skill-chip">pytest</span><span class="skill-chip">GitHub Actions</span><span class="skill-chip">Black Box Testing</span><span class="skill-chip">White Box Testing</span><span class="skill-chip">TQM</span><span class="skill-chip">Project planning</span><span class="skill-chip">writing technical docs</span><span class="skill-chip">breaking down complex problems</span><span class="skill-chip">Writing technical docs</span><span class="skill-chip">Breaking down complex problems</span><span class="skill-chip">Local LLMs with Ollama</span><span class="skill-chip">Machine Learning Basics</span><span class="skill-chip">Data Science Fundamentals</span><span class="skill-chip">Pytest</span><span class="skill-chip">Project Planning</span><span class="skill-chip">Writing Technical Docs</span></div>
+    </section>
+  
+    <section class="portfolio-section education reveal" id="section-education">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>Education</h2>
+      </div>
+      <div class="section-content">
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Master of Science – Information Technology (M.Sc.IT)</h3>
+        <p class="card-meta">Maharashtra College, University of Mumbai &#183; Pursuing</p>
+        <p class="card-description">Research topic: an explainable hybrid intrusion detection system combining signature-based and deep-learning detection.</p>
+
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Bachelor of Science – Information Technology (B.Sc.IT)</h3>
+        <p class="card-meta">Maharashtra College, University of Mumbai &#183; Completed: 2026</p>
+        <p class="card-description">Semester 5 SGPI: 8.60 — one of my stronger semesters, and I kept consistent marks throughout. Subjects I enjoyed most: Artificial Intelligence, Software Engineering, Database Management, and Software Testing &#38; QA. Also studied: Data Structures &#38; Algorithms, Computer Networks, and Object-Oriented Programming.</p>
+
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  </div>
+    </section>
+  
+    <section class="portfolio-section projects reveal" id="section-projects">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>Selected projects</h2>
+      </div>
+      <div class="section-content">
+      
+      <div class="project-grid">
+        
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Local RAG Agent — Chat With Your Documents</h3>
+        
+        <p class="card-description">Developed a local-first Retrieval-Augmented Generation application utilizing Python, FastAPI, React, TypeScript, Ollama, ChromaDB / FAISS, and Docker to facilitate document interaction via local LLMs without external cloud dependencies or API keys. Integrated hybrid retrieval combining embedding search with BM25, reciprocal-rank fusion, Maximal Marginal Relevance re-ranking, de-duplication, and numbered citation mapping to source files, pages, and passages. Architected a FastAPI backend supporting swappable LLM, embedding, and vector-store backends, alongside incremental indexing, upload sanitization, and rate-limiting protocols integrated with a React and TypeScript frontend, validated by a 59-test pytest suite and GitHub Actions continuous integration workflows.</p>
+
+        
+          <div class="technology-list">
+            <span>Python</span><span>FastAPI</span><span>React</span><span>TypeScript</span><span>Ollama</span><span>ChromaDB / FAISS</span><span>Docker</span>
+          </div>
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Local Coding Agent — Privacy-First AI Coding Assistant</h3>
+        
+        <p class="card-description">Engineered an on-device coding assistant using Python, Flask, Ollama, and HTML/CSS/JS designed to process programming problems or uploaded screenshots via local vision and coding models to output executable Python code. Implemented sandbox execution features including temporary directory isolation, execution timeouts, stdout and stderr capture, and natural language explanations of outputs and errors, available through both a Flask web interface and a command-line utility. Addressed complex software defects such as data-loss conditions during multi-modal submissions and stale cleanup timing issues using structured debugging cycles.</p>
+
+        
+          <div class="technology-list">
+            <span>Python</span><span>Flask</span><span>Ollama</span><span>HTML/CSS/JS</span>
+          </div>
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>AI Resume Screening System</h3>
+        
+        <p class="card-description">Constructed a web application utilizing Python, FastAPI, React, Tailwind CSS, and Ollama to evaluate alignment between uploaded resumes and target job descriptions via PDF/DOCX parsing, TF-IDF, and cosine-similarity algorithms. Integrated keyword matching diagnostics and an AI advisory engine powered by a local Ollama model through FastAPI endpoints to generate targeted resume improvement suggestions and skill recommendations.</p>
+
+        
+          <div class="technology-list">
+            <span>Python</span><span>FastAPI</span><span>React</span><span>Tailwind CSS</span><span>Ollama</span>
+          </div>
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Study AI — Educational Web App</h3>
+        
+        <p class="card-description">Designed an educational web platform leveraging Python, FastAPI, and React.js to execute automated content summarization, question answering, and note organization. Implemented full-stack architecture connecting custom REST APIs to a React.js frontend to manage application state and backend endpoint integration.</p>
+
+        
+          <div class="technology-list">
+            <span>Python</span><span>FastAPI</span><span>React.js</span>
+          </div>
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Medical Database Management App</h3>
+        
+        <p class="card-description">Created an offline-capable Android application using Android Studio, Java, and SQLite to manage patient records through create, read, update, and delete functionalities with name and ID indexing. Applied object-oriented design principles, managed Android activity lifecycles, and established database connectivity for local persistence.</p>
+
+        
+          <div class="technology-list">
+            <span>Android Studio</span><span>Java</span><span>SQLite</span>
+          </div>
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+      </div>
+    </div>
+    </section>
+  
+    <section class="portfolio-section certifications reveal" id="section-certifications">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>Certifications</h2>
+      </div>
+      <div class="section-content">
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Data Analysis — Job Simulation</h3>
+        
+        
+
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  
+    <article class="portfolio-card "
+      data-category="other">
+      
+
+      <div class="card-content">
+        
+        <h3>Data Labelling</h3>
+        
+        
+
+        
+
+        <div class="card-links">
+          
+          
+        </div>
+      </div>
+    </article>
+  </div>
+    </section>
+  
+    <section class="portfolio-section contact reveal" id="section-contact">
+      <div class="section-heading">
+        <span class="section-eyebrow">DISCOVER</span>
+        <h2>Let's connect</h2>
+      </div>
+      <div class="section-content"><div class="contact-content"><div class="contact-email">
+        <a class="contact-link" href="mailto:mohdowaisshirsagar@gmail.com">mohdowaisshirsagar@gmail.com</a>
+        <button class="contact-copy" type="button" data-copy-email="mohdowaisshirsagar@gmail.com">
+          Copy email
+        </button>
+      </div><p class="contact-detail">7900082387</p></div></div>
+    </section>
+  
+</main>
+
+<footer class="site-footer">
+  <p>Designed with care &#183; Shirsagar Mohamed Ovesh</p>
+</footer>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+
+  try {
+    const saved = localStorage.getItem('portfolio-theme');
+
+    if (saved === 'light' || saved === 'dark') {
+      root.dataset.theme = saved;
+    }
+  } catch (error) {}
+
+  function updateThemeLabel() {
+    if (!toggle) return;
+
+    toggle.textContent =
+      root.dataset.theme === 'dark' ? '☀ Light' : '☽ Dark';
+  }
+
+  updateThemeLabel();
+
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      root.dataset.theme =
+        root.dataset.theme === 'dark' ? 'light' : 'dark';
+
+      try {
+        localStorage.setItem('portfolio-theme', root.dataset.theme);
+      } catch (error) {}
+
+      updateThemeLabel();
+    });
+  }
+
+document.querySelectorAll('[data-copy-email]').forEach(function (button) {
+  button.addEventListener('click', async function () {
+    const email = button.dataset.copyEmail;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const field = document.createElement('textarea');
+        field.value = email;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+
+        const copied = document.execCommand('copy');
+        field.remove();
+
+        if (!copied) throw new Error('Copy failed');
+      }
+
+      button.textContent = 'Copied!';
+      setTimeout(function () {
+        button.textContent = 'Copy email';
+      }, 2000);
+    } catch (error) {
+      button.textContent = 'Copy failed';
+      window.prompt('Copy this email address:', email);
+    }
+  });
+});
+
+
+
+  const revealItems = document.querySelectorAll('.reveal');
+
+  if (
+    'IntersectionObserver' in window &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    revealItems.forEach(function (item) {
+      observer.observe(item);
+    });
+  } else {
+    revealItems.forEach(function (item) {
+      item.classList.add('visible');
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -624,6 +624,29 @@ main {
   font-weight: 700;
 }
 
+.contact-copy {
+  display: inline-block;
+  padding: 12px 19px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  border-radius: 30px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.contact-copy:hover {
+  transform: translateY(-2px);
+  opacity: .85;
+}
+
+.contact-copy:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 .contact-detail {
   color: var(--muted);
 }
@@ -884,7 +907,7 @@ document.querySelectorAll('[data-copy-email]').forEach(function (button) {
   });
 });
 
-  });
+
 
   const revealItems = document.querySelectorAll('.reveal');
 
@@ -1009,7 +1032,7 @@ const card = (title, body) => `<div class="card"><h2>${title}</h2>${body}</div>`
 const views = {
   dashboard: () => card(`Welcome${state.name ? ', ' + esc(state.name) : ''}`, `<p>Your portfolio is ${completion()}% complete.</p><progress max="100" value="${completion()}"></progress><p>${state.updated ? 'Last edited ' + new Date(state.updated).toLocaleString() : 'Not edited yet'}</p><div class="row"><a class="btn primary" href="#editor">Edit portfolio</a>${btn('reset', 'Create new portfolio')}</div>`)
     + `<div class="grid">${card('Your portfolio', `<div class="thumb"><iframe sandbox title="Your portfolio"></iframe></div>${TEMPLATES[state.template]}`)}${card('Quick actions', '<p><a class="btn" href="#ai">Import a resume</a></p><p><a class="btn" href="#templates">Choose a template</a></p>')}${card('Getting started', '<ol><li>Import a resume or fill in your details.</li><li>Add projects.</li><li>Pick a template.</li><li>Download your site.</li></ol>')}</div>`,
-  editor: () => `<div class="studio"><div class="tabs">${['personal', ...SECTIONS, 'design'].map(t => btn('tab', t, `data-t="${t}"${t === tab ? ' class="on"' : ''}`)).join('')}</div><div id="panel">${panel()}</div><div class="stage"><div class="row">${btn('desktop', 'Desktop')}${btn('mobile', 'Mobile')}${btn('print', 'Print or save PDF')}</div><iframe id="preview" title="Preview" sandbox="allow-same-origin allow-modals allow-popups"${phone ? ' class="phone"' : ''}></iframe></div></div>`,
+  editor: () => `<div class="studio"><div class="tabs">${['personal', ...SECTIONS, 'design'].map(t => btn('tab', t, `data-t="${t}"${t === tab ? ' class="on"' : ''}`)).join('')}</div><div id="panel">${panel()}</div><div class="stage"><div class="row">${btn('desktop', 'Desktop')}${btn('mobile', 'Mobile')}${btn('print', 'Print or save PDF')}</div><iframe id="preview" title="Preview" sandbox="allow-scripts allow-modals allow-popups"${phone ? ' class="phone"' : ''}></iframe></div></div>`,
   templates: () => `<div class="grid">${Object.entries(TEMPLATES).map(([k, n]) => card(n, `<div class="thumb"><iframe sandbox title="${n}" data-tpl="${k}"></iframe></div><div class="row">${btn('look', 'Preview', `data-t="${k}"`)}${btn('use', state.template === k ? 'Selected' : 'Use template', `data-t="${k}" class="primary"`)}</div>`)).join('')}</div>`,
   ai: () => `<label>Writing tone<select id="tone">${options(['professional','simple','technical','concise'].map(t => [t, cap(t)]), tone)}</select></label><div class="grid">${card('Import a resume', '<input type="file" id="resume" accept="application/pdf" aria-label="Resume PDF"><p>PDF under 4 MB. It is sent to Google Gemini.</p>' + btn('resume', 'Extract details'))}${card('Write your bio', btn('bio', 'Generate'))}${card('Improve project text', btn('polish', 'Improve'))}${card('Suggest skills', btn('suggest', 'Suggest'))}</div>`,
  settings: () => card('Appearance', `
