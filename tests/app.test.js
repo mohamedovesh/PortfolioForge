@@ -154,3 +154,50 @@ test('clean() replaces invalid list data with an empty array', () => {
   assert.deepEqual(result.projects, []);
 });
 
+test('clean() limits personal text field lengths', () => {
+  const result = clean({
+    name: 'A'.repeat(150),
+    about: 'B'.repeat(6000)
+  });
+
+  assert.equal(result.name.length, 100);
+  assert.equal(result.about.length, 5000);
+});
+
+test('clean() limits legacy bio length', () => {
+  const result = clean({
+    bio: 'A'.repeat(6000)
+  });
+
+  assert.equal(result.about.length, 5000);
+});
+
+test('clean() limits the number of projects', () => {
+  const result = clean({
+    projects: Array.from({ length: 60 }, (_, i) => ({
+      title: `Project ${i + 1}`
+    }))
+  });
+
+  assert.equal(result.projects.length, 50);
+});
+
+test('clean() limits the number of experience entries', () => {
+  const result = clean({
+    experience: Array.from({ length: 40 }, (_, i) => ({
+      role: `Role ${i + 1}`
+    }))
+  });
+
+  assert.equal(result.experience.length, 30);
+});
+
+test('clean() limits the number of links', () => {
+  const result = clean({
+    links: Array.from({ length: 40 }, (_, i) => ({
+      label: `Link ${i + 1}`
+    }))
+  });
+
+  assert.equal(result.links.length, 30);
+});

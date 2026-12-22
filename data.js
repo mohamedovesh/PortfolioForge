@@ -41,7 +41,27 @@
     'avatar',
     'font'
   ];
+    const TEXT_LIMITS = {
+    name: 100,
+    role: 120,
+    location: 120,
+    about: 5000,
+    skills: 2000,
+    email: 254,
+    phone: 40,
+    github: 100,
+    avatar: 700000,
+    font: 40
+  };
 
+  const LIST_LIMITS = {
+    experience: 30,
+    education: 20,
+    projects: 50,
+    certifications: 50,
+    achievements: 50,
+    links: 30
+  };
   const TEMPLATES = {
     minimal: 'Minimal Professional',
     developer: 'Modern Developer',
@@ -50,17 +70,15 @@
     dark: 'Dark Developer',
     editorial: 'Editorial Portfolio'
   };
-
   function clean(d = {}) {
     d = d || {};
 
     const s = { version: 2 };
+TEXT.forEach(k => {
+  s[k] = String(d[k] ?? '').slice(0, TEXT_LIMITS[k]);
+});
 
-    TEXT.forEach(k => {
-      s[k] = String(d[k] ?? '');
-    });
-
-    s.about ||= String(d.bio ?? '');
+    s.about ||= String(d.bio ?? '').slice(0, TEXT_LIMITS.about);
 
     const old = {
       paper: 'minimal',
@@ -77,18 +95,19 @@
       : '#2f55d4';
 
     for (const [k, fields] of Object.entries(LISTS)) {
-      s[k] = (Array.isArray(d[k]) ? d[k] : [])
-        .filter(Boolean)
-        .map(x =>
-          Object.fromEntries(
-            fields.map(f => [
-              f,
-              f === 'featured'
-                ? !!x[f]
-                : String(x[f] ?? (f === 'repo' ? x.link ?? '' : ''))
-            ])
-          )
-        );
+     s[k] = (Array.isArray(d[k]) ? d[k] : [])
+  .filter(Boolean)
+  .slice(0, LIST_LIMITS[k])
+  .map(x =>
+    Object.fromEntries(
+      fields.map(f => [
+        f,
+        f === 'featured'
+          ? !!x[f]
+          : String(x[f] ?? (f === 'repo' ? x.link ?? '' : ''))
+      ])
+    )
+  );
     }
 
     const order = Array.isArray(d.order)
