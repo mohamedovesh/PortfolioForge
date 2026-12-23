@@ -1096,11 +1096,52 @@ const choose = (title, labels, apply) => modal(title, labels.map(l => `<label><i
 const review = (title, texts, apply) => modal(title, texts.map(t => `<label>Edit before applying<textarea rows="5">${esc(t)}</textarea></label>`).join(''), m => apply([...m.querySelectorAll('textarea')].map(t => t.value)));
 
 async function ai(prompt, pdf) {
-  if (location.protocol === 'file:') throw new Error('AI needs the server. Run node server.js and open localhost:3000.');
-  const res = await fetch('/api/ai', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({prompt, pdf})});
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error);
-  return data;
+  if (location.protocol === 'file:') {
+    throw new Error('AI needs the server. Run node server.js and open localhost:3000.');
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 65000);
+
+  try {
+    let res;
+
+    try {
+      res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, pdf }),
+        signal: controller.signal
+      });
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error('AI request timed out. Please try again.');
+      }
+
+      throw new Error('Unable to connect to the AI server. Check that it is running.');
+    }
+
+    let data;
+
+    try {
+      data = await res.json();
+    } catch {
+      throw new Error('The AI server returned an invalid response.');
+    }
+
+    if (!res.ok) {
+      throw new Error(
+        typeof data.error === 'string'
+          ? data.error
+          : 'The AI request failed. Please try again.'
+      );
+    }
+
+    return data;
+
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
 const facts = () => JSON.stringify({...state, avatar: '', email: '', phone: '', projects: state.projects.map(p => ({...p, image: ''}))});
