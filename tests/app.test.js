@@ -201,3 +201,49 @@ test('clean() limits the number of links', () => {
 
   assert.equal(result.links.length, 30);
 });
+test('clean() preserves a valid email address', () => {
+  const result = clean({ email: 'hello@example.com' });
+  assert.equal(result.email, 'hello@example.com');
+});
+
+test('clean() removes an invalid email address', () => {
+  const result = clean({ email: 'invalid-email' });
+  assert.equal(result.email, '');
+});
+
+test('clean() preserves a valid GitHub username', () => {
+  const result = clean({ github: 'octocat' });
+  assert.equal(result.github, 'octocat');
+});
+
+test('clean() removes an invalid GitHub username', () => {
+  const result = clean({ github: 'invalid username!' });
+  assert.equal(result.github, '');
+});
+
+test('clean() accepts safe project URLs and rejects unsafe ones', () => {
+  const result = clean({
+    projects: [
+      {
+        title: 'Safe project',
+        demo: 'https://example.com/demo',
+        repo: 'javascript:alert(1)'
+      }
+    ]
+  });
+
+  assert.equal(result.projects[0].demo, 'https://example.com/demo');
+  assert.equal(result.projects[0].repo, '');
+});
+
+test('clean() allows mailto links but rejects unsafe protocols', () => {
+  const result = clean({
+    links: [
+      { label: 'Email', url: 'mailto:hello@example.com' },
+      { label: 'Unsafe', url: 'javascript:alert(1)' }
+    ]
+  });
+
+  assert.equal(result.links[0].url, 'mailto:hello@example.com');
+  assert.equal(result.links[1].url, '');
+});
