@@ -1,7 +1,7 @@
 
 // PortfolioForge backend
 // Requires Node.js 18+
-// Run: node server.js
+// Run: node --env-file=.env server.js
 
 const http = require('http');
 const fs = require('fs');
@@ -23,6 +23,28 @@ const MAX_PDF_SIZE = 4e6;
 const MAX_PROMPT_LENGTH = 20000;
 const AI_TIMEOUT = 60000;
 
+// Basic in-memory rate limiting for the AI endpoint.
+const RATE_LIMIT = 20;
+const RATE_WINDOW = 60 * 1000;
+const rateLimits = new Map();
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const record = rateLimits.get(ip);
+
+  if (!record || now - record.start >= RATE_WINDOW) {
+    rateLimits.set(ip, { start: now, count: 1 });
+    return true;
+  }
+
+  if (record.count >= RATE_LIMIT) {
+    return false;
+  }
+
+  record.count++;
+  return true;
+}
+
 http.createServer(async (req, res) => {
   const send = (code, body, type = 'application/json') => {
     res.writeHead(code, {
@@ -30,6 +52,7 @@ http.createServer(async (req, res) => {
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store'
     });
+
     res.end(body);
   };
 
@@ -66,6 +89,13 @@ http.createServer(async (req, res) => {
     return fail(404, 'Not found');
   }
 
+  // Apply rate limiting to AI requests.
+  const clientIP = req.socket.remoteAddress || 'unknown';
+
+  if (!checkRateLimit(clientIP)) {
+    return fail(429, 'Too many AI requests. Please wait a minute.');
+  }
+
   // Validate content type.
   if (
     !/^application\/json(?:\s*;\s*charset=utf-8)?$/i
@@ -74,9 +104,10 @@ http.createServer(async (req, res) => {
     return fail(415, 'JSON only');
   }
 
- if (!KEY) {
-  return fail(500, 'Set GEMINI_API_KEY and restart the server.');
-}
+  if (!KEY) {
+    return fail(500, 'Set GEMINI_API_KEY and restart the server.');
+  }
+
   try {
     // Read request with a size limit.
     const chunks = [];
@@ -153,45 +184,52 @@ http.createServer(async (req, res) => {
       });
     }
 
-    // Request timeout.
+    const url =
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+
+    const options = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': KEY
+      },
+      body: JSON.stringify({
+        contents: [{ parts }]
+      })
+    };
+
+    // Request timeout, including response body reading.
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT);
+    const timeout = setTimeout(
+      () => controller.abort(),
+      AI_TIMEOUT
+    );
 
     let response;
+    let aiData;
 
     try {
-      response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': KEY
-          },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: {
-              responseMimeType: 'application/json'
-            }
-          }),
-          signal: controller.signal
+      response = await fetch(url, {
+        ...options,
+        signal: controller.signal
+      });
+
+      try {
+        aiData = await response.json();
+      } catch (error) {
+        if (error.name === 'AbortError') {
+          throw error;
         }
-      );
+
+        return fail(502, 'Invalid response from AI provider.');
+      }
     } finally {
       clearTimeout(timeout);
     }
 
-    // Read Gemini response.
-    let data;
-
-    try {
-      data = await response.json();
-    } catch {
-      return fail(502, 'Invalid response from AI provider.');
-    }
-
+    // Handle Gemini errors.
     if (!response.ok) {
-      const message = data?.error?.message;
+      const message = aiData?.error?.message;
 
       return fail(
         response.status >= 400 && response.status < 500
@@ -204,7 +242,7 @@ http.createServer(async (req, res) => {
     }
 
     // Validate Gemini response structure.
-    const candidates = data?.candidates;
+    const candidates = aiData?.candidates;
 
     if (
       !Array.isArray(candidates) ||
@@ -222,7 +260,7 @@ http.createServer(async (req, res) => {
       return fail(502, 'AI returned an empty response.');
     }
 
-    // Preserve the frontend's existing JSON response contract.
+    // Preserve the frontend's existing response contract.
     send(200, result);
 
   } catch (error) {
